@@ -98,7 +98,8 @@
    - `uefi-iceland`（OPD2513 Mu-Silicium UEFI 固件）
 2. **本地闭源固件**（请按 [proprietary-files.txt](proprietary-files.txt) 从你自己的设备提取，严禁放入 Git 仓库）：
    - `ICELAND_GPU_FW_DIR`（默认 `<workspace>/inputs/gpu-fw`）：`gen80200_{gmu.bin,sqe.fw,aqe.fw,zap.mbn}`
-   - `<workspace>/inputs/touch-fw/FW_NT36536_HUAXING.img`
+   - `<workspace>/inputs/touch-fw/FW_NT36536_HUAXING.img`。国行 A.36 的原文件在 `odm/firmware/tp/25926/`，请保留前 0x50 字节，构建脚本会剥离文件头。
+   - 在本仓库运行 `python3 scripts/check-iceland-firmware.py`，可在编译前核对上述五个文件的 SHA-256。加上 `--stock-root <目录>` 可直接检查已提取的 `vendor/` 和 `odm/`。该命令只读，校验基准是 `OPD2513_16.0.10.500(CN01)`，不覆盖运行时加载的固件。
    - 可选环境变量覆盖：`ICELAND_MACOS_SDK`、`ICELAND_ATH12K_OBJS_DIR`、`UNIXNU_OUT`
 3. **配置与校验**：
    ```sh
@@ -208,7 +209,8 @@ See [porting.toml](porting.toml) for structured hardware inputs, findings, and C
    - `uefi-iceland` (Mu-Silicium UEFI firmware for `OPD2513`)
 2. **Local proprietary firmware** (extracted from your own device per [proprietary-files.txt](proprietary-files.txt), kept strictly outside Git):
    - `ICELAND_GPU_FW_DIR` (defaults to `<workspace>/inputs/gpu-fw`): `gen80200_{gmu.bin,sqe.fw,aqe.fw,zap.mbn}`
-   - `<workspace>/inputs/touch-fw/FW_NT36536_HUAXING.img`
+   - `<workspace>/inputs/touch-fw/FW_NT36536_HUAXING.img`. For CN A.36, take the file from `odm/firmware/tp/25926/` and keep its 0x50-byte header. The builder removes it.
+   - Run `python3 scripts/check-iceland-firmware.py` from this repository to check all five SHA-256 digests before compiling. Pass `--stock-root <dir>` to check extracted `vendor/` and `odm/` directories directly. This read-only check targets `OPD2513_16.0.10.500(CN01)` and excludes runtime firmware.
    - Optional environment overrides: `ICELAND_MACOS_SDK`, `ICELAND_ATH12K_OBJS_DIR`, `UNIXNU_OUT`
 3. **Configure & validate**:
    ```sh
