@@ -423,7 +423,7 @@ void wifiWorker(void *arg, wait_result_t) {
         pNowNs, pBootNs, pBusyDelayUs, _disable_preemption, _enable_preemption
     };
     static const struct nw_wifi_events ev = {
-        onScanDone, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
+        .scan_done = onScanDone,
     };
     nw_wifi_set_platform(&plat);
     nw_wifi_set_events(&ev);
