@@ -30,7 +30,7 @@
 - **核心启动、系统兼容与双系统存储**
   - 完成 300.000 GiB 独立 `sda20`（`unixnu`，已合回原 `sda21` WinData）双系统分区配置，支持动态 `unixnu` GPT 定位（`iceland-dynamic-unixnu-gpt.patch`）与 Slot B 切换回 Android（`IcelandBootBSwitch.c` + `iceland-bootb-switch.patch`）。
   - 原生 SM8850P UFS 4.1 驱动（`IcelandUfs` + `IcelandSourceStorage`）：遵循 Gunyah EL2 安全约束（不直写 `apps-smmu@15000000` 全局寄存器），实现 HIBERN8/SSU 唤醒、`OS/SystemOS/App` 只读卷与持久化 APFS `Data` 卷挂载、UFS 心跳日志刷新串行锁及分区固件读取补丁。
-  - 完整 `xnu-12377` 补丁序列（`series` 含 14 个激活补丁）：涵盖 4K 39-bit VA、EL1 5 组 PAC、`arm64e` PTMF WorkLoop、Block Descriptor PAC、Darwin 26 lockdown sysctl、平台休眠、低电量模式、关机 watchdog 修复、`sysctl EAGAIN` 上限、早期 Panic 诊断与 `rawdump` 持久日志回采。
+  - 完整 `xnu-12377` 补丁序列（`series` 含 13 个激活补丁）：涵盖 4K 39-bit VA、EL1 5 组 PAC、`arm64e` PTMF WorkLoop、Block Descriptor PAC、Darwin 26 lockdown sysctl、平台休眠、低电量模式、关机 watchdog 修复、`sysctl EAGAIN` 上限、早期 Panic 诊断与 `rawdump` 持久日志回采。
   - 新增 **`MinimalAppleACM`**（`package/acm/`，`acm=3`，opt-in 软件最小实现，fail-closed，修复系统设置 / `coreauthd` 管理员密码授权弹窗）与只读 **`SysCfg`** 服务（`IcelandSysCfg.cpp`，消除沙盒 WebContent/Safari 的 5 秒等待）。
   - 系统硬件信息品牌字符串更新为 `Qualcomm Snapdragon 8 Elite Gen 5`。
 - **GPU（Adreno 840 + 纯 `NativeMetal`）**
@@ -81,7 +81,7 @@
 | `feeds.toml` | SoC 源定义（`sm8850` 指向本地 `../UniXNU-sm8850-common`） |
 | `configs/iceland_macos_defconfig` | 面向 `macos-27.3-26C5035r` 的内核默认配置（defconfig） |
 | `dts/iceland.dts` | OPD2513 16 GB 内存分段、保留内存与外设设备树 |
-| `patches/xnu-12377/` | 板级 XNU 12377 补丁（`series` 激活 14 个，含休眠、关机修复、sysctl 上限、动态 GPT、Slot B 切换等） |
+| `patches/xnu-12377/` | 板级 XNU 12377 补丁（`series` 激活 13 个，含休眠、关机修复、sysctl 上限、动态 GPT、Slot B 切换等） |
 | `scripts/` | 便携式 UniXNU 归档构建封装脚本（`build-iceland-*.py`） |
 | `package/` | 板级内核驱动（`acm/`、`adreno840/`、`audio/`、`bluetooth/`、`camera/`、`common/`、`dp/`、`power/`、`touch/`、`usb/`、`video/`、`wifi/`）、显示/存储驱动及 `26C5035r` PAC ABI 元数据 JSON |
 | `proprietary-files.txt` | 需从本机原厂分区自行提取的闭源固件路径清单（永不入库） |
@@ -91,7 +91,7 @@
 ### 构建前提与本地输入
 
 1. **同级关联仓库**（放在同一上级目录下，如 `checkouts/`）：
-   - `UniXNU`（上游构建系统、系统配置与核心组件）
+   - `UniXNU`（上游构建系统、系统配置与核心组件）。请使用已在通用 XNU 补丁序列中启用 `native-wifi-association-event.patch` 的版本。
    - `UniXNU-sm8850-common`（SM8850P Format 2 SoC 定义与补丁）
    - `UniXNU-sheng`（共享高通 GENI / GLINK / AudioReach / DWC3 / Ath12kWifi / QcaBluetooth 源码）
    - `NativeMetal`（含 Adreno 840 A8XX 支持的用户态 `NativeAdrenoMetal.bundle`）
@@ -140,7 +140,7 @@ Source-only UniXNU Format 2 device repository for **OnePlus Pad 3 Pro** (`OPD251
 - **Core Boot, Compatibility & Dual-Boot Storage**
   - Dedicated 300.000 GiB `sda20` (`unixnu`, merged back with former `sda21` WinData), dynamic `unixnu` GPT lookup (`iceland-dynamic-unixnu-gpt.patch`), and Slot B reboot switcher back to Android (`IcelandBootBSwitch.c` + `iceland-bootb-switch.patch`).
   - Native SM8850P UFS 4.1 driver (`IcelandUfs` + `IcelandSourceStorage`): Gunyah EL2 safe (zero `apps-smmu@15000000` global writes), HIBERN8/SSU wake, APFS `OS/SystemOS/App` + persistent `Data` mount, serialized heartbeat flush lock, and partition-backed firmware reads.
-  - Full `xnu-12377` patch series (14 active patches in `series`): 4K 39-bit VA, EL1 5-key PAC, `arm64e` PTMF workloop, block descriptor PAC, Darwin 26 lockdown sysctl, platform sleep, low-power mode, shutdown watchdog fixes, `sysctl EAGAIN` cap, early panic diagnostics, and `rawdump` persistent logs.
+  - Full `xnu-12377` patch series (13 active patches in `series`): 4K 39-bit VA, EL1 5-key PAC, `arm64e` PTMF workloop, block descriptor PAC, Darwin 26 lockdown sysctl, platform sleep, low-power mode, shutdown watchdog fixes, `sysctl EAGAIN` cap, early panic diagnostics, and `rawdump` persistent logs.
   - Added opt-in **`MinimalAppleACM`** (`package/acm/`, `acm=3`, fail-closed minimal software context service enabling `coreauthd` / System Settings admin authorization sheets) and read-only **`SysCfg`** (`IcelandSysCfg.cpp`, eliminating MobileGestalt's 5 s wait in sandboxed Safari/WebContent).
   - Updated platform brand string to `Qualcomm Snapdragon 8 Elite Gen 5`.
 - **GPU (Adreno 840 + Pure `NativeMetal`)**
@@ -191,7 +191,7 @@ See [porting.toml](porting.toml) for structured hardware inputs, findings, and C
 | `feeds.toml` | SoC feed pin (`sm8850` -> local `../UniXNU-sm8850-common`) |
 | `configs/iceland_macos_defconfig` | Kernel defconfig targeting `macos-27.3-26C5035r` |
 | `dts/iceland.dts` | OPD2513 16 GB RAM, reserved-memory, and peripheral device tree |
-| `patches/xnu-12377/` | Board-level XNU 12377 patches (14 active in `series`: sleep, shutdown fixes, sysctl cap, dynamic GPT, Slot B switch, etc.) |
+| `patches/xnu-12377/` | Board-level XNU 12377 patches (13 active in `series`: sleep, shutdown fixes, sysctl cap, dynamic GPT, Slot B switch, etc.) |
 | `scripts/` | Portable UniXNU archive wrapper scripts (`build-iceland-*.py`) |
 | `package/` | Board kernel drivers (`acm/`, `adreno840/`, `audio/`, `bluetooth/`, `camera/`, `common/`, `dp/`, `power/`, `touch/`, `usb/`, `video/`, `wifi/`), display/storage drivers, and `26C5035r` PAC ABI metadata JSON |
 | `proprietary-files.txt` | Local-only stock OPD2513 firmware file checklist (never committed) |
@@ -201,7 +201,7 @@ See [porting.toml](porting.toml) for structured hardware inputs, findings, and C
 ### Build Prerequisites & Local Inputs
 
 1. **Companion checkouts** (side-by-side under the same parent directory, e.g. `checkouts/`):
-   - `UniXNU` (upstream build system, profiles, and core kits/drivers)
+   - `UniXNU` (upstream build system, profiles, and core kits/drivers). Use a revision that includes `native-wifi-association-event.patch` in the common XNU patch series.
    - `UniXNU-sm8850-common` (SM8850P Format 2 SoC definitions and patches)
    - `UniXNU-sheng` (shared Qualcomm GENI/GLINK/AudioReach/DWC3/Ath12kWifi/QcaBluetooth sources)
    - `NativeMetal` (userland `NativeAdrenoMetal.bundle` with Adreno 840 A8XX support)
